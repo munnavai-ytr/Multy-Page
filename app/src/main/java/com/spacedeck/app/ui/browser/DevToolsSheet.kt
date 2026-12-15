@@ -27,6 +27,9 @@ fun DevToolsSheet(
     var tab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Console", "Network", "Cookies", "Scripts")
     val clipboard = LocalClipboardManager.current
+    val uiState by viewModel.uiState.collectAsState()
+    val activeUrl = uiState.tabs
+        .firstOrNull { it.tabId == uiState.activeTabId }?.url.orEmpty()
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(12.dp)) {
@@ -42,10 +45,8 @@ fun DevToolsSheet(
                     clipboard.setText(AnnotatedString(ProxyHandler.toCurl(url, method)))
                 }, onClear = { viewModel.clearNetwork() })
                 2 -> CookiesTab(
-                    url = viewModel.uiState.value.tabs
-                        .firstOrNull { it.tabId == viewModel.uiState.value.activeTabId }?.url
-                        .orEmpty(),
-                    store = SpaceCookieStore()
+                    url = activeUrl,
+                    store = remember { SpaceCookieStore() }
                 )
                 3 -> UserscriptsTab(viewModel)
             }
