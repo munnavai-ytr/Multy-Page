@@ -1,0 +1,69 @@
+name: android
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Lint, unit tests, debug + release builds
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon lint testDebugUnitTest assembleDebug assembleRelease
+
+      - name: Sign release APK (in-workflow keystore)
+        run: |
+          keytool -genkeypair -v \
+            -keystore $HOME/spacedeck.keystore \
+            -storepass spacedeck \
+            -keypass spacedeck \
+            -alias spacedeck \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=SpaceDeck, OU=Dev, O=SpaceDeck, L=Dhaka, C=BD"
+          $ANDROID_HOME/build-tools/34.0.0/zipalign -f -p 4 \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            app/build/outputs/apk/release/app-release-aligned.apk
+          $ANDROID_HOME/build-tools/34.0.0/apksigner sign \
+            --ks $HOME/spacedeck.keystore \
+            --ks-pass pass:spacedeck \
+            --key-pass pass:spacedeck \
+            --out app/build/outputs/apk/release/SpaceDeck-release-signed.apk \
+            app/build/outputs/apk/release/app-release-aligned.apk
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: spacedeck-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: spacedeck-release-apk
+          path: app/build/outputs/apk/release/SpaceDeck-release-signed.apk
+
+      - name: Publish release APK to GitHub Release (main only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v0.1.${{ github.run_number }}"
+          gh release create "$TAG" \
+            app/build/outputs/apk/release/SpaceDeck-release-signed.apk \
+            --title "SpaceDeck $TAG" \
+            --notes "Automated build from commit ${{ github.sha }}. Signed release APK; install via 'Install unknown apps' on Android 11+." \
+            --repo "${{ github.repository }}"

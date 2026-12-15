@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SpaceDeck</string>
+    <string name="new_space">নতুন স্পেস</string>
+    <string name="settings">সেটিংস</string>
+    <string name="space_running">চলছে</string>
+    <string name="space_frozen">ফ্রোজেন</string>
+    <string name="tab_count">%dটি ট্যাব</string>
+    <string name="multi_profile_unsupported">Android System WebView আপডেট করুন: প্রোফাইল আইসোলেশন পাওয়া যাচ্ছে না। স্পেসগুলো এখন স্টোরেজ শেয়ার করছে (ডিগ্রেডেড মোড)।</string>
+    <string name="create">তৈরি করুন</string>
+    <string name="cancel">বাতিল</string>
+    <string name="save">সংরক্ষণ</string>
+    <string name="delete">মুছুন</string>
+    <string name="pin_shortcut">শর্টকাট পিন করুন</string>
+    <string name="name">নাম</string>
+    <string name="color">রঙ</string>
+    <string name="icon">আইকন</string>
+    <string name="edit_space">স্পেস সম্পাদনা</string>
+</resources>

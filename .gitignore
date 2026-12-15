@@ -1,2 +1,34 @@
 skills/
 node_modules/
+upload/
+download/
+scripts/
+
+# Android build artifacts
+*.iml
+.gradle/
+.idea/
+local.properties
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Binaries / packages
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Keystores — never commit signing material
+*.keystore
+*.jks
+
+# Secrets
+*.env
+secrets.properties
+
+# OS
+.DS_Store
