@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,7 +26,7 @@ jobs:
       - name: Lint, unit tests, debug + release builds
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon lint testDebugUnitTest assembleDebug assembleRelease
+          ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug assembleRelease
 
       - name: Sign release APK (in-workflow keystore)
         run: |
@@ -34,10 +37,11 @@ jobs:
             -alias spacedeck \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=SpaceDeck, OU=Dev, O=SpaceDeck, L=Dhaka, C=BD"
-          $ANDROID_HOME/build-tools/34.0.0/zipalign -f -p 4 \
+          BT=$(ls -d $ANDROID_HOME/build-tools/34* | sort -V | tail -1)
+          "$BT/zipalign" -f -p 4 \
             app/build/outputs/apk/release/app-release-unsigned.apk \
             app/build/outputs/apk/release/app-release-aligned.apk
-          $ANDROID_HOME/build-tools/34.0.0/apksigner sign \
+          "$BT/apksigner" sign \
             --ks $HOME/spacedeck.keystore \
             --ks-pass pass:spacedeck \
             --key-pass pass:spacedeck \

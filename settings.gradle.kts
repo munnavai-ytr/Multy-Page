@@ -1,8 +1,11 @@
 pluginManagement {
     repositories {
+        // Mirrors before maven.org: plugin resolution (KSP/Hilt/AGP markers) 429s otherwise.
+        maven { url = uri("https://repo.huaweicloud.com/repository/maven/") }
+        maven { url = uri("https://mirrors.cloud.tencent.com/nexus/repository/maven-public/") }
+        gradlePluginPortal()
         google()
         mavenCentral()
-        gradlePluginPortal()
     }
 }
 dependencyResolutionManagement {
