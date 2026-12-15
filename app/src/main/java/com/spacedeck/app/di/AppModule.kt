@@ -35,4 +35,8 @@ object AppModule {
         spaceDao: SpaceDao, tabDao: TabDao, bookmarkDao: BookmarkDao,
         historyDao: HistoryDao, userscriptDao: UserscriptDao
     ): SpaceRepository = SpaceRepository(spaceDao, tabDao, bookmarkDao, historyDao, userscriptDao)
+
+    @Provides
+    @Singleton
+    fun provideProfileApi(impl: com.spacedeck.app.session.WebkitProfileApi): com.spacedeck.app.session.ProfileApi = impl
 }
